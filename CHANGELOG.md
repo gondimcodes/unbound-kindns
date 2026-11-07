@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.1.4] - 2026-11-07
+
+### Added
+- **Chrony NTS and TLS Certificate Support**: Upgraded the container base image package installation to `chrony-nts ca-certificates tzdata`. This resolves the fatal `missing NTS support` error when synchronizing with Network Time Security time servers (such as `a.st1.ntp.br iburst nts`) and ensures proper TLS CA chain validation.
+- **Deterministic Multi-Engine Container Builds**: Standardized Chrony image compilation across both Podman and Docker using `--no-cache --network host --dns 1.1.1.1 --dns 8.8.8.8` with canonical tags (`chrony_chrony:latest`, `localhost/chrony_chrony:latest`, and `chrony:latest`), preventing transient DNS resolution failures during package installation in hosts running local DNS resolvers.
+
+---
+
 ## [1.1.3] - 2026-10-21
 
 ### Added

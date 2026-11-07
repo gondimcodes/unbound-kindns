@@ -2,7 +2,7 @@
 # unbound_kindns.sh - Recursive DNS and OSPF Routing Deploy in Docker or Podman
 # Installs Docker or Podman, Compose, and configures Unbound (compiled), FRR, and Chrony.
 # Author: Marcelo Gondim <gondim@gmail.com>
-# Version: 1.1.3
+# Version: 1.1.4
 
 # Loads system environment variables to preserve existing values
 if [ -f /etc/environment ]; then
@@ -71,7 +71,7 @@ draw_banner() {
 ============================================================================================================================================================
 EOF
     printf "Hostname: %-22s | Engine: %-8s | OSPF: %-15s | Cores: %s\n" "${HOSTNAME}" "${CONTAINER_ENGINE^^}" "${OSPF_INTERFACE:-N/A}" "${CORES}"
-    printf "Version: %-26s | Author: %-33s | %s\n" "1.1.3" "Marcelo Gondim <gondim@gmail.com>" "https://ispfocus.net.br"
+    printf "Version: %-26s | Author: %-33s | %s\n" "1.1.4" "Marcelo Gondim <gondim@gmail.com>" "https://ispfocus.net.br"
     echo -e "============================================================================================================================================================${RESET}"
 }
 
@@ -660,7 +660,7 @@ EOF
     # Dockerfile
     cat << 'EOF' > "${base_dir}/Dockerfile"
 FROM alpine:latest
-RUN apk add --no-cache chrony
+RUN apk add --no-cache chrony-nts ca-certificates tzdata
 ENTRYPOINT ["/usr/sbin/chronyd", "-d", "-s"]
 EOF
 
@@ -1689,12 +1689,12 @@ build_images() {
     export COMPOSE_BAKE=false
 
     # Chrony
-    log_info "Building Chrony image..."
+    log_info "Building Chrony image (${CONTAINER_ENGINE})..."
     cd /usr/local/src/chrony
     if [ "${CONTAINER_ENGINE}" = "podman" ]; then
-        podman build --network host --dns 1.1.1.1 --dns 8.8.8.8 -t chrony_chrony:latest -t localhost/chrony_chrony:latest .
+        podman build --no-cache --network host --dns 1.1.1.1 --dns 8.8.8.8 -t chrony_chrony:latest -t localhost/chrony_chrony:latest -t chrony:latest .
     else
-        ${COMPOSE_CMD} build
+        docker build --no-cache --network host --dns 1.1.1.1 --dns 8.8.8.8 -t chrony_chrony:latest -t localhost/chrony_chrony:latest -t chrony:latest .
     fi
 
     # Unbound
