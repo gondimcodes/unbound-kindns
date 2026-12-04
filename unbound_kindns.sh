@@ -2,7 +2,7 @@
 # unbound_kindns.sh - Recursive DNS and OSPF Routing Deploy in Docker or Podman
 # Installs Docker or Podman, Compose, and configures Unbound (compiled), FRR, and Chrony.
 # Author: Marcelo Gondim <gondim@gmail.com>
-# Version: 1.1.4
+# Version: 1.1.5
 
 # Loads system environment variables to preserve existing values
 if [ -f /etc/environment ]; then
@@ -71,7 +71,7 @@ draw_banner() {
 ============================================================================================================================================================
 EOF
     printf "Hostname: %-22s | Engine: %-8s | OSPF: %-15s | Cores: %s\n" "${HOSTNAME}" "${CONTAINER_ENGINE^^}" "${OSPF_INTERFACE:-N/A}" "${CORES}"
-    printf "Version: %-26s | Author: %-33s | %s\n" "1.1.4" "Marcelo Gondim <gondim@gmail.com>" "https://ispfocus.net.br"
+    printf "Version: %-26s | Author: %-33s | %s\n" "1.1.5" "Marcelo Gondim <gondim@gmail.com>" "https://ispfocus.net.br"
     echo -e "============================================================================================================================================================${RESET}"
 }
 
@@ -659,7 +659,7 @@ EOF
 
     # Dockerfile
     cat << 'EOF' > "${base_dir}/Dockerfile"
-FROM alpine:latest
+FROM alpine:3.24
 RUN apk add --no-cache chrony-nts ca-certificates tzdata
 ENTRYPOINT ["/usr/sbin/chronyd", "-d", "-s"]
 EOF
@@ -718,7 +718,7 @@ setup_frr() {
     cat << 'EOF' > "${base_dir}/docker-compose.yml"
 services:
   frr:
-    image: quay.io/frrouting/frr:10.0.1
+    image: quay.io/frrouting/frr:10.7.1
     container_name: frr
     network_mode: host
     restart: always
@@ -778,7 +778,7 @@ EOF
     if [[ ! -f "${config_dir}/frr.conf" ]]; then
         cat << EOF > "${config_dir}/frr.conf"
 !
-frr version 10.0.1
+frr version 10.7.1
 frr defaults traditional
 hostname ${HOSTNAME}
 log syslog informational
@@ -1199,7 +1199,7 @@ setup_zabbix_agent2() {
     cat << EOF > "${base_dir}/docker-compose.yml"
 services:
   zabbix-agent2:
-    image: docker.io/zabbix/zabbix-agent2:alpine-7.0-latest
+    image: docker.io/zabbix/zabbix-agent2:alpine-7.0.32
     container_name: zabbix-agent2
     network_mode: host
     restart: always
@@ -1692,9 +1692,9 @@ build_images() {
     log_info "Building Chrony image (${CONTAINER_ENGINE})..."
     cd /usr/local/src/chrony
     if [ "${CONTAINER_ENGINE}" = "podman" ]; then
-        podman build --no-cache --network host --dns 1.1.1.1 --dns 8.8.8.8 -t chrony_chrony:latest -t localhost/chrony_chrony:latest -t chrony:latest .
+        podman build --pull --no-cache --network host --dns 1.1.1.1 --dns 8.8.8.8 -t chrony_chrony:latest -t localhost/chrony_chrony:latest -t chrony:latest .
     else
-        docker build --no-cache --network host --dns 1.1.1.1 --dns 8.8.8.8 -t chrony_chrony:latest -t localhost/chrony_chrony:latest -t chrony:latest .
+        docker build --pull --no-cache --network host --dns 1.1.1.1 --dns 8.8.8.8 -t chrony_chrony:latest -t localhost/chrony_chrony:latest -t chrony:latest .
     fi
 
     # Unbound
@@ -1720,6 +1720,14 @@ build_images() {
         ${COMPOSE_CMD} run --rm --entrypoint unbound-anchor unbound -a /var/lib/unbound/root.key || true
         chown -R 88:88 "${unbound_lib_dir}" 2>/dev/null || true
     fi
+
+    # Prebuilt images (ensure patched releases are pulled before swap)
+    if [ -n "${OSPF_INTERFACE}" ]; then
+        log_info "Pulling FRR image..."
+        ${CTR_CMD} pull quay.io/frrouting/frr:10.7.1
+    fi
+    log_info "Pulling Zabbix Agent 2 image..."
+    ${CTR_CMD} pull docker.io/zabbix/zabbix-agent2:alpine-7.0.32
 
     log_success "All container images built successfully."
 }

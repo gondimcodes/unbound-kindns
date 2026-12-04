@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.1.5] - 2026-12-04
+
+### Security
+- **FRRouting (FRR) Upgrade (`10.0.1` -> `10.7.1`)**: Updated `quay.io/frrouting/frr` image tag and `frr.conf` header template to `10.7.1`, mitigating OSPF/OSPFv3 and BGP vulnerabilities disclosed across the `10.0.x–10.6.x` line (including `CVE-2025-61099`, `CVE-2025-61101`, `CVE-2025-61102`, `CVE-2026-28532`, `CVE-2026-37457`, `CVE-2026-37458`, `CVE-2026-37459`, `CVE-2026-119776`, and `CVE-2026-120221`).
+- **Zabbix Agent 2 Patch Pinning (`alpine-7.0.32`)**: Pinned `docker.io/zabbix/zabbix-agent2` from the rolling `alpine-7.0-latest` tag to `alpine-7.0.32`, ensuring mitigation of `CVE-2026-23924` (Docker plugin argument injection / arbitrary file read fixed in `7.0.23+`) and `CVE-2026-23927`.
+
+### Changed
+- **Chrony Deterministic Base & Build (`alpine:3.24` + `--pull`)**: Pinned Chrony Dockerfile base image from `alpine:latest` to `alpine:3.24` and added `--pull` alongside `--no-cache` in `build_images()` for both Podman and Docker.
+- **Explicit Prebuilt Image Pulls**: Added `${CTR_CMD} pull` in `build_images()` for `quay.io/frrouting/frr:10.7.1` (when `OSPF_INTERFACE` is set) and `docker.io/zabbix/zabbix-agent2:alpine-7.0.32`, preventing stale cached images during re-deploys.
+
+---
+
 ## [1.1.4] - 2026-11-07
 
 ### Added
