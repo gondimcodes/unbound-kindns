@@ -1,10 +1,34 @@
-# Containerized Deployment - Recursive DNS (Unbound, FRR, Chrony, Zabbix Agent 2) [![Donate with PayPal](https://img.shields.io/badge/Donate-PayPal-00457C?style=flat&logo=paypal&logoColor=white)](https://www.paypal.com/donate/?business=7LD8SPXNF2KH2&no_recurring=0&item_name=Sua+contribui%C3%A7%C3%A3o+ajuda+a+manter+meu+estoque+de+caf%C3%A9+em+dia+%3A%29&currency_code=BRL)
+# Containerized Deployment - Recursive DNS (Unbound, FRR, Chrony, Zabbix Agent 2)
 
 ![unbound_kindns](unbound_kindns.png)
 
 This repository contains the tools for deploying a Recursive DNS server (ISP Production Grade) using **Docker** or **Podman** (Docker Compose / Podman Compose), optimizing performance, isolation, and ease of binary updates without compromising host state.
 
 Starting with **v1.1.0**, the deployment script is fully agnostic, allowing you to choose between standard **Docker** or native daemonless **Podman** via command line flag (`--engine podman` or `--engine docker`).
+
+---
+
+### ☕ Support the Project
+
+If **unbound-kindns** is useful for your DNS infrastructure, consider supporting the continuous development and maintenance of the project:
+
+#### 🌐 Donate via PayPal (International / Credit Card)
+[![Donate with PayPal](https://img.shields.io/badge/Donate-PayPal-00457C?style=for-the-badge&logo=paypal&logoColor=white)](https://www.paypal.com/donate/?business=7LD8SPXNF2KH2&no_recurring=0&item_name=Support+unbound-kindns+development&currency_code=BRL)
+
+#### ⚡ Donate via PIX (Brazil - Instant Payment)
+
+<img src="pix_qr.png" width="220" alt="PIX QR Code — gondim@gmail.com" />
+
+* **PIX Key (Email):** `gondim@gmail.com`
+* **Beneficiary:** Marcelo Gondim
+
+<details>
+<summary>📋 <i>Click to reveal and copy the raw <b>PIX Copy and Paste code</b> (EMV payload)</i></summary>
+
+```text
+00020126380014br.gov.bcb.pix0116gondim@gmail.com5204000053039865802BR5914MARCELO GONDIM6014RIO DE JANEIRO62070503***6304AF6F
+```
+</details>
 
 ---
 
